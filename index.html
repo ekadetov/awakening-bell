@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awakening Bell - Mindful Breathing Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4a7c7e;
+            --secondary: #6b9fa3;
+            --accent: #f0a07c;
+            --bg-light: #f5f5f0;
+            --bg-dark: #2c3e3f;
+            --text-light: #333;
+            --text-dark: #fff;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1.1em;
+            font-style: italic;
+        }
+
+        .datetime {
+            margin-top: 15px;
+            font-size: 1.2em;
+            color: var(--text-light);
+        }
+
+        .mood-check {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .mood-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .mood-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: transform 0.2s;
+        }
+
+        .mood-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            color: var(--text-light);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: var(--text-dark);
+            box-shadow: var(--shadow);
+        }
+
+        .content-panel {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .content-panel.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bell-player {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .bell-player h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: var(--secondary);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        input[type="number"], input[type="time"] {
+            padding: 10px;
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            font-size: 1em;
+            width: 100px;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--accent);
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            display: none;
+        }
+
+        .status.active {
+            display: block;
+        }
+
+        .insights {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .insight-card {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .quote-box {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-style: italic;
+            font-size: 1.1em;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .breathing-guide {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.5em;
+            color: var(--primary);
+            display: none;
+        }
+
+        .breathing-guide.active {
+            display: block;
+            animation: pulse 4s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .controls { flex-direction: column; }
+            input[type="number"], input[type="time"] { width: 100%; }
+        }
+
+        .bell-animation {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10em;
+            animation: bellRing 1s;
+            z-index: 1000;
+        }
+
+        @keyframes bellRing {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(-15deg); }
+            75% { transform: translate(-50%, -50%) rotate(15deg); }
+        }
+
+        .bell-animation.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="bell-animation" id="bellAnimation">🔔</div>
+    
+    <div class="container">
+        <header>
+            <h1>🔔 Awakening Bell</h1>
+            <p class="subtitle">Practice mindful breathing with the bell of mindfulness</p>
+            <div class="datetime" id="datetime"></div>
+        </header>
+
+        <div class="mood-check" id="preMoodCheck">
+            <h3>How are you feeling right now?</h3>
+            <div class="mood-selector">
+                <button class="mood-btn" onclick="recordMood('pre', 1)" title="Very Stressed">😰</button>
+                <button class="mood-btn" onclick="recordMood('pre', 2)" title="Stressed">😟</button>
+                <button class="mood-btn" onclick="recordMood('pre', 3)" title="Neutral">😐</button>
+                <button class="mood-btn" onclick="recordMood('pre', 4)" title="Calm">🙂</button>
+                <button class="mood-btn" onclick="recordMood('pre', 5)" title="Very Calm">😌</button>
+            </div>
+        </div>
+
+        <div class="quote-box" id="quote">
+            "Breathing in, I calm body and mind. Breathing out, I smile." - Thích Nhất Hạnh
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('periodic')">⏱️ Periodic</button>
+            <button class="tab" onclick="switchTab('random')">🎲 Random</button>
+            <button class="tab" onclick="switchTab('hourly')">🕐 Hourly</button>
+            <button class="tab" onclick="switchTab('insights')">📊 Insights</button>
+        </div>
+
+        <div id="periodic" class="content-panel active">
+            <h2>Periodic Bell Timer</h2>
+            <p>Set custom intervals for mindful breathing reminders</p>
+            
+            <div class="bell-player">
+                <h3>🔔 Small Bell (Light)</h3>
+                <div class="controls">
+                    <button onclick="playBell('small')">▶️ Preview</button>
+                    <label>Ring every <input type="number" id="smallInterval" value="15" min="1" max="120"> minutes</label>
+                </div>
+            </div>
+
+            <div class="bell-player">
+                <h3>🔔 Big Bell (Deep)</h3>
+                <div class="controls">
+                    <button onclick="playBell('big')">▶️ Preview</button>
+                    <label>Ring every <input type="number" id="bigInterval" value="30" min="1" max="120"> minutes</label>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button onclick="startPeriodic()" id="startPeriodicBtn">Start Session</button>
+                <button onclick="stopAll()" id="stopPeriodicBtn" disabled>Stop Session</button>
+            </div>
+
+            <div class="status" id="periodicStatus"></div>
+            <div class="breathing-guide" id="breathingGuide">
+                Breathe in... and breathe out...
+            </div>
+        </div>
+
+        <div id="random" class="content-panel">
+            <h2>Random Bell Timer</h2>
+            <p>Let the bell surprise you at unpredictable moments</p>
+            
+            <div class="controls">
+                <label>Ring randomly between <input type="number" id="randomMin" value="5" min="1" max="60"> and 
+                <input type="number" id="randomMax" value="20" min="1" max="120"> minutes</label>
+            </div>
+
+            <div class="controls" style="margin-top: 20px;">
+                <button onclick="startRandom()" id="startRandomBtn">Start Random Mode</button>
+                <button onclick="stopAll()" id="stopRandomBtn" disabled>Stop</button>
+            </div>
+
+            <div class="status" id="randomStatus"></div>
+        </div>
+
+        <div id="hourly" class="content-panel">
+            <h2>Hourly Bell</h2>
+            <p>Bell rings every hour on the hour</p>
+            
+            <div class="controls">
+                <button onclick="startHourly()" id="startHourlyBtn">Start Hourly Mode</button>
+                <button onclick="stopAll()" id="stopHourlyBtn" disabled>Stop</button>
+            </div>
+
+            <div class="status" id="hourlyStatus"></div>
+        </div>
+
+        <div id="insights" class="content-panel">
+            <h2>Your Meditation Journey</h2>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSessions">0</div>
+                    <div class="stat-label">Total Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="currentStreak">0</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTime">0</div>
+                    <div class="stat-label">Minutes Meditated</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgMoodImprovement">--</div>
+                    <div class="stat-label">Avg Mood Boost</div>
+                </div>
+            </div>
+
+            <div class="insight-card" id="aiInsight">
+                <strong>AI Insight:</strong> Start your first session to receive personalized insights!
+            </div>
+
+            <button onclick="resetStats()" style="margin-top: 20px; background: #e74c3c;">Reset All Data</button>
+        </div>
+
+        <footer>
+            <p>Practice mindful breathing. Each bell is an invitation to return to the present moment.</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Made with ❤️ for mindful living</p>
+        </footer>
+    </div>
+
+    <script>
+        // Audio Context for generating bell sounds
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // State management
+        let state = {
+            activeMode: null,
+            timers: [],
+            sessionStart: null,
+            preMood: null,
+            postMood: null,
+            stats: loadStats()
+        };
+
+        // Generate bell sound
+        function playBell(type) {
+            const freq = type === 'small' ? 800 : 400;
+            const duration = type === 'small' ? 2 : 3;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = freq;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+            
+            showBellAnimation();
+            
+            // Show breathing guide during periodic mode
+            if (state.activeMode === 'periodic') {
+                const guide = document.getElementById('breathingGuide');
+                guide.classList.add('active');
+                setTimeout(() => guide.classList.remove('active'), 4000);
+            }
+        }
+
+        function showBellAnimation() {
+            const anim = document.getElementById('bellAnimation');
+            anim.classList.add('active');
+            setTimeout(() => anim.classList.remove('active'), 1000);
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+            
+            if (tab === 'insights') {
+                updateInsights();
+            }
+        }
+
+        // Periodic mode
+        function startPeriodic() {
+            stopAll();
+            
+            const smallInterval = parseInt(document.getElementById('smallInterval').value) * 60000;
+            const bigInterval = parseInt(document.getElementById('bigInterval').value) * 60000;
+            
+            state.activeMode = 'periodic';
+            state.sessionStart = Date.now();
+            
+            state.timers.push(setInterval(() => playBell('small'), smallInterval));
+            state.timers.push(setInterval(() => playBell('big'), bigInterval));
+            
+            document.getElementById('periodicStatus').textContent = 'Session in progress...';
+            document.getElementById('periodicStatus').classList.add('active');
+            document.getElementById('startPeriodicBtn').disabled = true;
+            document.getElementById('stopPeriodicBtn').disabled = false;
+            
+            generateQuote();
+        }
+
+        // Random mode
+        function startRandom() {
+            stopAll();
+            
+            const min = parseInt(document.getElementById('randomMin').value) * 60000;
+            const max = parseInt(document.getElementById('randomMax').value) * 60000;
+            
+            state.activeMode = 'random';
+            state.sessionStart = Date.now();
+            
+            function scheduleNext() {
+                const delay = Math.random() * (max - min) + min;
+                state.timers.push(setTimeout(() => {
+                    playBell(Math.random() > 0.5 ? 'small' : 'big');
+                    scheduleNext();
+                }, delay));
+            }
+            
+            scheduleNext();
+            
+            document.getElementById('randomStatus').textContent = 'Random mode active...';
+            document.getElementById('randomStatus').classList.add('active');
+            document.getElementById('startRandomBtn').disabled = true;
+            document.getElementById('stopRandomBtn').disabled = false;
+        }
+
+        // Hourly mode
+        function startHourly() {
+            stopAll();
+            
+            state.activeMode = 'hourly';
+            state.sessionStart = Date.now();
+            
+            function scheduleHourly() {
+                const now = new Date();
+                const next = new Date(now);
+                next.setHours(next.getHours() + 1, 0, 0, 0);
+                const delay = next - now;
+                
+                state.timers.push(setTimeout(() => {
+                    playBell('big');
+                    scheduleHourly();
+                }, delay));
+            }
+            
+            scheduleHourly();
+            
+            document.getElementById('hourlyStatus').textContent = 'Hourly mode active - bell rings on the hour';
+            document.getElementById('hourlyStatus').classList.add('active');
+            document.getElementById('startHourlyBtn').disabled = true;
+            document.getElementById('stopHourlyBtn').disabled = false;
+        }
+
+        // Stop all timers
+        function stopAll() {
+            state.timers.forEach(t => clearTimeout(t) || clearInterval(t));
+            state.timers = [];
+            
+            if (state.sessionStart) {
+                endSession();
+            }
+            
+            state.activeMode = null;
+            
+            document.querySelectorAll('.status').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('button[id^="start"]').forEach(b => b.disabled = false);
+            document.querySelectorAll('button[id^="stop"]').forEach(b => b.disabled = true);
+            
+            document.getElementById('breathingGuide').classList.remove('active');
+        }
+
+        // Mood tracking
+        function recordMood(type, value) {
+            if (type === 'pre') {
+                state.preMood = value;
+                document.getElementById('preMoodCheck').style.display = 'none';
+            } else {
+                state.postMood = value;
+            }
+        }
+
+        function endSession() {
+            if (!state.sessionStart) return;
+            
+            const duration = Math.round((Date.now() - state.sessionStart) / 60000);
+            
+            // Ask for post-mood
+            if (state.preMood && !state.postMood) {
+                const postMood = prompt('How do you feel now? (1=stressed, 5=calm)');
+                if (postMood) {
+                    state.postMood = parseInt(postMood);
+                }
+            }
+            
+            // Save session
+            state.stats.sessions.push({
+                date: new Date().toISOString(),
+                duration: duration,
+                preMood: state.preMood,
+                postMood: state.postMood,
+                mode: state.activeMode
+            });
+            
+            state.stats.totalSessions++;
+            state.stats.totalMinutes += duration;
+            updateStreak();
+            
+            saveStats();
+            
+            state.sessionStart = null;
+            state.preMood = null;
+            state.postMood = null;
+            
+            document.getElementById('preMoodCheck').style.display = 'block';
+        }
+
+        // Stats management
+        function loadStats() {
+            const saved = localStorage.getItem('awakeningBellStats');
+            return saved ? JSON.parse(saved) : {
+                totalSessions: 0,
+                totalMinutes: 0,
+                sessions: [],
+                streak: 0,
+                lastSessionDate: null
+            };
+        }
+
+        function saveStats() {
+            localStorage.setItem('awakeningBellStats', JSON.stringify(state.stats));
+        }
+
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const lastDate = state.stats.lastSessionDate ? new Date(state.stats.lastSessionDate).toDateString() : null;
+            
+            if (lastDate === today) {
+                return; // Already counted today
+            }
+            
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            if (lastDate === yesterday.toDateString()) {
+                state.stats.streak++;
+            } else if (lastDate !== today) {
+                state.stats.streak = 1;
+            }
+            
+            state.stats.lastSessionDate = new Date().toISOString();
+        }
+
+        function updateInsights() {
+            document.getElementById('totalSessions').textContent = state.stats.totalSessions;
+            document.getElementById('currentStreak').textContent = state.stats.streak;
+            document.getElementById('totalTime').textContent = state.stats.totalMinutes;
+            
+            // Calculate mood improvement
+            const sessionsWithMood = state.stats.sessions.filter(s => s.preMood && s.postMood);
+            if (sessionsWithMood.length > 0) {
+                const avg = sessionsWithMood.reduce((sum, s) => sum + (s.postMood - s.preMood), 0) / sessionsWithMood.length;
+                document.getElementById('avgMoodImprovement').textContent = avg > 0 ? '+' + avg.toFixed(1) : avg.toFixed(1);
+            }
+            
+            // Generate AI insight
+            generateAIInsight();
+        }
+
+        function generateAIInsight() {
+            const insights = [
+                `You've meditated ${state.stats.totalSessions} times! Consistency builds peace.`,
+                `Your ${state.stats.streak}-day streak shows dedication. Keep it up!`,
+                `${state.stats.totalMinutes} minutes of mindfulness is ${state.stats.totalMinutes} minutes of peace.`,
+                `Most people feel calmer after just 10 minutes. You're on the right path.`,
+                `Each bell is an invitation to breathe. You've answered ${state.stats.totalSessions} times.`,
+                `Your practice is growing. Consider extending your sessions by 5 minutes.`
+            ];
+            
+            const insight = insights[Math.floor(Math.random() * insights.length)];
+            document.getElementById('aiInsight').innerHTML = `<strong>AI Insight:</strong> ${insight}`;
+        }
+
+        function resetStats() {
+            if (confirm('Are you sure you want to reset all your meditation data?')) {
+                localStorage.removeItem('awakeningBellStats');
+                state.stats = loadStats();
+                updateInsights();
+            }
+        }
+
+        // Quote generator
+        function generateQuote() {
+            const quotes = [
+                "Breathing in, I calm body and mind. Breathing out, I smile. - Thích Nhất Hạnh",
+                "The present moment is the only moment available to us. - Thích Nhất Hạnh",
+                "Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.",
+                "Walk as if you are kissing the Earth with your feet. - Thích Nhất Hạnh",
+                "Smile, breathe, and go slowly. - Thích Nhất Hạnh",
+                "Peace is every step. The shining red sun is my heart.",
+                "Breathing in, I know I am breathing in. Breathing out, I know I am breathing out.",
+                "The miracle is not to walk on water. The miracle is to walk on the Earth."
+            ];
+            
+            document.getElementById('quote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        }
+
+        // Update datetime
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('datetime').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // Initialize
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        setInterval(generateQuote, 30000);
+        updateInsights();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (state.sessionStart) {
+                endSession();
+            }
+        });
+    </script>
+</body>
+</html>
